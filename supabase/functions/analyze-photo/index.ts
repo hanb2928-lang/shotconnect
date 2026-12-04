@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { PSYCHO_ENGINE_CORE } from "../_shared/psycho-engine.ts";
+import { buildCacheKey, checkLlmCache, storeLlmCache } from "../_shared/llm-cache.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -165,6 +166,12 @@ Deno.serve(async (req: Request) => {
     const cleanMime = mimeType || "image/jpeg";
     const openaiKey = await resolveOpenAIKey();
 
+    const respondOk = (payload: AnalysisResult) =>
+      new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+
     if (mode === "multi-shot" && Array.isArray(images) && images.length > 0) {
       const sanitizedImages = images.slice(0, 4).map((url: string) => ensureDataUrl(url, cleanMime));
       if (sanitizedImages.length === 0) {
@@ -173,8 +180,12 @@ Deno.serve(async (req: Request) => {
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
+      const cacheKey = buildCacheKey("analyze-photo", { images: sanitizedImages, preferredStyle, productContext });
+      const cached = await checkLlmCache(supabaseUrl, serviceRoleKey, cacheKey);
+      if (cached) return respondOk(cached as AnalysisResult);
       if (openaiKey) {
         result = await analyzeMultiShotWithOpenAI(sanitizedImages, openaiKey, preferredStyle, productContext);
+        await storeLlmCache(supabaseUrl, serviceRoleKey, cacheKey, "analyze-photo", result, "gpt-4o-mini");
       } else {
         result = generateContextualAnalysis(fileName || "snapshot");
       }
@@ -188,17 +199,18 @@ Deno.serve(async (req: Request) => {
       }
       const sanitizedDataUrl = ensureDataUrl(singleImageInput, cleanMime);
       const recognitionMode = mode === "single" ? "single" : "multi";
+      const cacheKey = buildCacheKey("analyze-photo", { image: sanitizedDataUrl, recognitionMode, preferredStyle, productContext });
+      const cached = await checkLlmCache(supabaseUrl, serviceRoleKey, cacheKey);
+      if (cached) return respondOk(cached as AnalysisResult);
       if (openaiKey) {
         result = await analyzeWithOpenAI(sanitizedDataUrl, cleanMime, openaiKey, recognitionMode, preferredStyle, productContext);
+        await storeLlmCache(supabaseUrl, serviceRoleKey, cacheKey, "analyze-photo", result, "gpt-4o-mini");
       } else {
         result = generateContextualAnalysis(fileName || "snapshot");
       }
     }
 
-    return new Response(
-      JSON.stringify(result),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return respondOk(result);
   } catch (err) {
     return new Response(
       JSON.stringify({ error: err instanceof Error ? err.message : "Analysis failed" }),
@@ -355,7 +367,7 @@ async function analyzeWithOpenAI(
         ? "Identify the single primary product in this image. Generate viral marketing copy, hashtags, and short-form template data for it. Return the detectedProducts array with one element." + (contextHint ? "\n" + contextHint : "")
         : "Identify ALL distinct products in this image. For each product, generate viral marketing copy, hashtags, and short-form template data. Return the detectedProducts array." + (contextHint ? "\n" + contextHint : ""),
     },
-    { type: "image_url", image_url: { url: imageDataUrl, detail: isSingle ? "low" : "high" } },
+    { type: "image_url", image_url: { url: imageDataUrl, detail: "low" } },
   ];
 
   return callOpenAIWithRetry(systemPrompt, userContent, apiKey, isSingle ? 1200 : 3200);
