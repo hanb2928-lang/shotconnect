@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { buildCacheKey, checkLlmCache, storeLlmCache } from "../_shared/llm-cache.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -150,6 +151,15 @@ Deno.serve(async (req: Request) => {
 
     const sanitizedDataUrl = ensureDataUrl(imageDataUrl || imageUrl, cleanMime);
 
+    const cacheKey = buildCacheKey("recommend-bgm", { image: sanitizedDataUrl });
+    const cached = await checkLlmCache(supabaseUrl, serviceRoleKey, cacheKey);
+    if (cached) {
+      return new Response(
+        JSON.stringify(cached),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const systemPrompt =
       "You are a music supervisor for short-form marketing videos (15 seconds).\n" +
       "Analyze the product/scene in the image and recommend the most fitting BGM track category.\n\n" +
@@ -176,14 +186,14 @@ Deno.serve(async (req: Request) => {
         Authorization: `Bearer ${openaiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-4o-mini",
         messages: [
           { role: "system", content: systemPrompt },
           {
             role: "user",
             content: [
               { type: "text", text: "이 이미지에 가장 어울리는 음악 트랙 카테고리와 핵심 구간을 추천해주세요." },
-              { type: "image_url", image_url: { url: sanitizedDataUrl } },
+              { type: "image_url", image_url: { url: sanitizedDataUrl, detail: "low" } },
             ],
           },
         ],
@@ -224,6 +234,8 @@ Deno.serve(async (req: Request) => {
       highlightDurationSec,
       energyCurve: meta.energyCurve,
     };
+
+    await storeLlmCache(supabaseUrl, serviceRoleKey, cacheKey, "recommend-bgm", recommendation, "gpt-4o-mini");
 
     return new Response(
       JSON.stringify(recommendation),
