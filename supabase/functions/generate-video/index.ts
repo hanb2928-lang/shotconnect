@@ -2595,6 +2595,12 @@ async function submitWithRetry(fn: () => Promise<string>, maxRetries: number): P
       if (/HTTP 40[14]/.test(msg) || /HTTP 400/.test(msg)) {
         throw lastErr;
       }
+      // Timeout after a paid submit is NOT safe to retry: Runway may have
+      // accepted the task and will bill it, so resubmitting creates a second
+      // paid task. Fail and let the user retry manually.
+      if (msg.includes("시간이 초과되었습니다") || msg.includes("시간 초과")) {
+        throw lastErr;
+      }
       // Exponential backoff: 1.5s, 3s, 6s, 12s — stop if next delay exceeds deadline
       const backoffDelay = RETRY_INITIAL_DELAY_MS * Math.pow(2, attempt);
       if (attempt < maxRetries && Date.now() + backoffDelay < deadline) {
