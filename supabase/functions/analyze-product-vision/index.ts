@@ -265,3 +265,5 @@ async function resolveOpenAIKey(): Promise<string | null> {
 
   return null;
 }
+
+// jwt-gated per config.toml

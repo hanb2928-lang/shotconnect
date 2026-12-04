@@ -1040,3 +1040,5 @@ function generateContextualAnalysis(fileName: string): AnalysisResult {
     }],
   };
 }
+
+// jwt-gated per config.toml

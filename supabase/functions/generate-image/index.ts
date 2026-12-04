@@ -525,3 +525,5 @@ async function storeImageCache(idempotencyKey: string, result: Record<string, un
     // cache write failure is non-fatal
   }
 }
+
+// jwt-gated per config.toml

@@ -286,3 +286,5 @@ async function storeTtsCache(cacheKey: string, audioBase64: string): Promise<voi
     // cache write failure is non-fatal
   }
 }
+
+// jwt-gated per config.toml

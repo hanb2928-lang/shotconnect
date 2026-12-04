@@ -317,3 +317,5 @@ function generateStrategy(bestPersona: string, advantages: string[], category: s
   const topAdvantage = advantages[0] || "가성비";
   return `${bestPersona}을 타겟으로 ${topAdvantage}을 강조하는 숏폼을 제작하면 댓글창 반응과 장바구니 전환이 가장 높습니다. 다른 페르소나도 보조 타겟으로 활용하세요.`;
 }
+
+// jwt-gated per config.toml

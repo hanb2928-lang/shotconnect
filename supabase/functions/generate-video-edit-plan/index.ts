@@ -392,3 +392,5 @@ function normalizePlan(
     reason: String(raw.reason || `${duration}초는 알고리즘 최적화 구간입니다.`),
   };
 }
+
+// jwt-gated per config.toml

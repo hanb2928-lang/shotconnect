@@ -233,3 +233,5 @@ function buildMaskMultipartForm(imageDataUrl: string, maskDataUrl: string): Form
 
   return formData;
 }
+
+// jwt-gated per config.toml

@@ -287,3 +287,5 @@ function generateLocalVariants(data: VariantRequest): Variant[] {
     },
   ];
 }
+
+// jwt-gated per config.toml

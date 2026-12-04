@@ -318,3 +318,5 @@ Deno.serve(async (req: Request) => {
     );
   }
 });
+
+// jwt-gated per config.toml

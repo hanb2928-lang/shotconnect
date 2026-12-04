@@ -334,3 +334,5 @@ function fallbackRecommendation(category: string, platform: string): StyleRecomm
     alternatives,
   };
 }
+
+// jwt-gated per config.toml

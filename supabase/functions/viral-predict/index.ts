@@ -245,3 +245,5 @@ function predictLocal(data: ViralPredictRequest): ViralPrediction {
 
   return { score, grade, factors, suggestions, predictedViews };
 }
+
+// jwt-gated per config.toml

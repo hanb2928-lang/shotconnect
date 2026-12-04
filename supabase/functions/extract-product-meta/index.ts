@@ -663,3 +663,5 @@ async function enrichWithAI(url: string, basic: ProductMeta, apiKey: string): Pr
     clearTimeout(timeoutId);
   }
 }
+
+// jwt-gated per config.toml

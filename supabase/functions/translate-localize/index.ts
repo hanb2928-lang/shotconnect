@@ -331,3 +331,5 @@ function localizeLocal(data: LocalizeResponse | LocalizeRequest): LocalizeRespon
 
   return { localizations };
 }
+
+// jwt-gated per config.toml

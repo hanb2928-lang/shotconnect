@@ -211,3 +211,5 @@ function generateContextualReview(data: ReviewRequest): { text: string; rating: 
   }
   return { text, rating: 5 };
 }
+
+// jwt-gated per config.toml

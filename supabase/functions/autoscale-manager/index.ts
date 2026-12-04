@@ -230,3 +230,5 @@ async function spawnWorkers(
   await Promise.allSettled(tasks);
   return spawned;
 }
+
+// jwt-gated per config.toml

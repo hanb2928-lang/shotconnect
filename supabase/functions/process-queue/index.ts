@@ -613,3 +613,5 @@ async function processJob(job: RenderJob): Promise<Record<string, unknown>> {
     clearTimeout(timeout);
   }
 }
+
+// jwt-gated per config.toml

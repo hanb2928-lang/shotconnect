@@ -1,117 +1,118 @@
 [functions.extract-product-meta]
-verify_jwt = false
+verify_jwt = true
 
 [functions.extract-ocr-text]
-verify_jwt = false
+verify_jwt = true
 
 [functions.analyze-photo]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-copy]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-review]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-shortform-guide]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-tts]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-batch-tts]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-variants]
-verify_jwt = false
+verify_jwt = true
 
 [functions.keyword-trends]
-verify_jwt = false
+verify_jwt = true
 
 [functions.naver-trending]
-verify_jwt = false
+verify_jwt = true
 
 [functions.persona-simulator]
-verify_jwt = false
+verify_jwt = true
 
 [functions.process-queue]
-verify_jwt = false
+verify_jwt = true
 
 [functions.process-queue-trigger]
-verify_jwt = false
+verify_jwt = true
 
 [functions.autoscale-manager]
-verify_jwt = false
+verify_jwt = true
 
 [functions.r]
 verify_jwt = false
 
 [functions.recommend-style]
-verify_jwt = false
+verify_jwt = true
 
 [functions.remove-bg]
-verify_jwt = false
+verify_jwt = true
 
 [functions.translate-localize]
-verify_jwt = false
+verify_jwt = true
 
 [functions.trend-copy]
-verify_jwt = false
+verify_jwt = true
 
 [functions.trend-match]
-verify_jwt = false
+verify_jwt = true
 
 [functions.viral-predict]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-image]
-verify_jwt = false
+verify_jwt = true
 
 [functions.virtual-fitting]
 verify_jwt = true
 
 [functions.weather-check]
-verify_jwt = false
+verify_jwt = true
 
 [functions.search-pexels-videos]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-video-edit-plan]
-verify_jwt = false
+verify_jwt = true
 
 [functions.render-video]
-verify_jwt = false
+verify_jwt = true
 
 [functions.recommend-bgm]
-verify_jwt = false
+verify_jwt = true
 
 [functions.stereo-cut-auto]
-verify_jwt = false
+verify_jwt = true
 
 [functions.analyze-product-vision]
-verify_jwt = false
+verify_jwt = true
 
+# Runway posts generation webhooks to this function without a Supabase JWT,
+# so JWT verification must stay off here.
 [functions.generate-video]
 verify_jwt = false
 
 [functions.extract-video-frame]
-verify_jwt = false
+verify_jwt = true
 
 [functions.send-push]
-verify_jwt = false
+verify_jwt = true
 
 [functions.storage-lifecycle-sweep]
-verify_jwt = false
+verify_jwt = true
 
 [functions.mux-video-audio]
-verify_jwt = false
+verify_jwt = true
 
 [functions.texture-synthesis]
-verify_jwt = false
+verify_jwt = true
 
 [functions.ai-diagnostic]
-verify_jwt = false
+verify_jwt = true
 
 [functions.check-runway-credits]
-verify_jwt = false
-
+verify_jwt = true

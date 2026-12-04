@@ -260,3 +260,5 @@ function generateLocalGuide(data: GuideRequest): ShortFormGuide {
     hooks,
   };
 }
+
+// jwt-gated per config.toml

@@ -293,3 +293,5 @@ async function storeTextureCache(idempotencyKey: string, resultUrl: string): Pro
     // non-fatal
   }
 }
+
+// jwt-gated per config.toml

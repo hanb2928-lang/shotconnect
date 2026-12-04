@@ -885,3 +885,5 @@ function shuffle<T>(arr: T[]): T[] {
   }
   return a;
 }
+
+// jwt-gated per config.toml

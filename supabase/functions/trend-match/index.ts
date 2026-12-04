@@ -470,3 +470,5 @@ function generateLocalTrendMatch(data: TrendMatchRequest): TrendMatchResponse {
 
   return { templates: finalTemplates, categoryInsight };
 }
+
+// jwt-gated per config.toml

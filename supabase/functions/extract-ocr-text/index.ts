@@ -179,3 +179,5 @@ async function extractTextWithOpenAI(
 
   return parsed;
 }
+
+// jwt-gated per config.toml

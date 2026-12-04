@@ -2792,3 +2792,5 @@ async function checkRateLimit(identifier: string): Promise<boolean> {
     return true;
   }
 }
+
+// jwt-gated per config.toml

@@ -324,3 +324,5 @@ async function storeFittingCache(cacheKey: string, result: Record<string, unknow
     // cache write failure is non-fatal
   }
 }
+
+// jwt-gated per config.toml
