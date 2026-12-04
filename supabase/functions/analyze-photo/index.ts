@@ -490,6 +490,7 @@ async function callOpenAIWithRetry(
       if (!response.ok) {
         const errText = await response.text();
         const err = new Error(`OpenAI API error: ${response.status} - ${errText}`);
+        // 4xx client errors (except 429 rate limit) will not improve on retry — fail fast
         if ((response.status >= 500 || response.status === 429) && attempt < MAX_RETRIES) {
           lastError = err;
           clearTimeout(timeout);
@@ -507,6 +508,13 @@ async function callOpenAIWithRetry(
 
       const finishReason = data.choices?.[0]?.finish_reason;
       if (finishReason === "length") {
+        // Continuation is text-only: the partial JSON in the assistant message
+        // carries everything the model needs, so resending images would double
+        // the image token cost for zero benefit.
+        const textParts = userContent.filter((part) => part.type === "text");
+        const textOnlyContent = textParts.length > 0
+          ? textParts
+          : [{ type: "text", text: "(이미지 생략 — 어시스턴트의 부분 JSON만으로 이어서 완성)" }];
         const retryController = new AbortController();
         const retryTimeout = setTimeout(() => retryController.abort(), 55000);
         try {
@@ -521,7 +529,7 @@ async function callOpenAIWithRetry(
               model: "gpt-4o-mini",
               messages: [
                 { role: "system", content: systemPrompt },
-                { role: "user", content: userContent },
+                { role: "user", content: textOnlyContent },
                 { role: "assistant", content },
                 { role: "user", content: "Continue and complete the JSON. Return only the remaining fields." },
               ],
