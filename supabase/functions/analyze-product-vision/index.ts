@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { buildCacheKey, checkLlmCache, storeLlmCache } from "../_shared/llm-cache.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +63,19 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const result = await analyzeProductVision(images.slice(0, 5), openaiKey, productName);
+    const analysisImages = images.slice(0, 5);
+    const cacheKey = buildCacheKey("analyze-product-vision", { images: analysisImages, productName });
+    const cached = await checkLlmCache(supabaseUrl, serviceRoleKey, cacheKey);
+    if (cached) {
+      if (scanId) await persistVisionResult(scanId, cached as ProductVisionResult);
+      return new Response(
+        JSON.stringify(cached),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const result = await analyzeProductVision(analysisImages, openaiKey, productName);
+    await storeLlmCache(supabaseUrl, serviceRoleKey, cacheKey, "analyze-product-vision", result, "gpt-4o-mini");
 
     // Persist vision result to scan row for caching
     if (scanId) {
@@ -94,9 +107,9 @@ async function analyzeProductVision(
   apiKey: string,
   productName?: string,
 ): Promise<ProductVisionResult> {
-  const contentParts: Array<{ type: string; text?: string; image_url?: { url: string } }> = images.map((url) => ({
+  const contentParts: Array<{ type: string; text?: string; image_url?: { url: string; detail: string } }> = images.map((url) => ({
     type: "image_url",
-    image_url: { url },
+    image_url: { url, detail: "low" },
   }));
 
   const systemPrompt = `You are an expert computer vision and AI cataloging specialist for e-commerce and AR 3D modeling. You are given ${images.length} product photos taken from multiple angles (front, side, back, top, etc.).
@@ -161,7 +174,7 @@ Respond in Korean for all text fields except colorPalette and materialGuess.`;
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-4o-mini",
         messages: [{ role: "user", content: contentParts }],
         max_tokens: 2500,
         temperature: 0.4,
